@@ -1,0 +1,22 @@
+diff a/Source/GP3FPS/GP3FPSCharacter.cpp b/Source/GP3FPS/GP3FPSCharacter.cpp	(rejected hunks)
+@@ -13,6 +13,7 @@
+ #include "Net/UnrealNetwork.h"
+ #include "GP3FPSWeaponComponent.h"
+ #include "GP3FPSPickUpComponent.h"
++#include "Kismet/KismetSystemLibrary.h"
+ 
+ DEFINE_LOG_CATEGORY(LogTemplateCharacter);
+ 
+@@ -158,3 +159,12 @@ void AGP3FPSCharacter::OnRep_CurrentWeapon()
+ 		Pickup->OnPickUp.Broadcast(this);
+ 	}
+ }
++
++
++void AGP3FPSCharacter::ServerFire_Implementation()
++{
++	if(IsValid(CurrentWeapon))
++	{
++		CurrentWeapon->SpawnProjectile();
++	}
++}

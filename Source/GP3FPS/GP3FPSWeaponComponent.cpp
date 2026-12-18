@@ -142,3 +142,39 @@ void UGP3FPSWeaponComponent::SpawnProjectile()
 			Character, true);
 	}
 }
+
+void UGP3FPSWeaponComponent::SpawnProjectile()
+{
+	if(!IsValid(Character) || !Character->HasAuthority() ||
+		!Character->GetController() || !ProjectileClass)
+	{
+		return;
+	}
+
+	const FVector ViewLocation =
+		Character->GetFirstPersonCameraComponent()->GetComponentLocation();
+
+	const FRotator AimRotation =
+		Character->GetControlRotation();
+
+	const FVector SpawnLocation =
+		ViewLocation + AimRotation.RotateVector(MuzzleOffset);
+
+	FActorSpawnParameters Params;
+	Params.Owner = Character;
+	Params.Instigator = Character;
+	Params.SpawnCollisionHandlingOverride =
+		ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
+
+	auto* Projectile = GetWorld()->SpawnActor<AGP3FPSProjectile>(
+		ProjectileClass,
+		SpawnLocation,
+		AimRotation,
+		Params);
+
+	if(Projectile)
+	{
+		Projectile->GetCollisionComp()->IgnoreActorWhenMoving(
+			Character, true);
+	}
+}
